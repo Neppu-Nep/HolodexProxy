@@ -2,24 +2,15 @@
 
 Notable user-visible changes per release. The userscript auto-updates from raw `main`, so each `vX.Y.Z` commit shipped immediately to users at the date listed.
 
-## [Unreleased]
-
-### Planned — 0.7.5 (fixes)
-- Install the XHR interception before settings/cache load so early Holodex requests are not missed
-- Escape user-provided values in the settings modal (safe against crafted imported settings files)
-- Fix archive injection when Holodex returns an empty favorites video list
-- Harden thumbnail replacement and YouTube field access; live viewer counts parsed as numbers
-- Multi-instance coexistence guard (Stable vs Dev build)
-
-### Planned — 0.8.0
-- Stable Twitch placeholder IDs: a live stream keeps its identity across update cycles
-- Batched live/upcoming status refresh — one YouTube API call per 50 IDs instead of one per channel (quota)
-- Members-only playlist negative caching with periodic re-check (quota)
-- `quotaExceeded` detection surfaced in the settings UI
-- Cache schema versioning with a migration hook
-- Auto-fill channel fields from pasted URLs / YouTube lookup; higher-resolution channel photos
-- Settings UI: toast notifications, inline validation, per-channel last-updated/live status, keyboard support
-- New menu commands: Pause Proxy, Copy Debug Info
+## v0.8.0 (2026-11-29)
+- **Redesigned settings** with a larger four-tab modal (**Channels**, **Live & Upcoming**, **API & Sync**, and **Backup & Storage**), inline status messages, and keyboard tab navigation. Closing settings prompts before discarding unsaved changes, including edits typed into an open channel form.
+- **Live & Upcoming tab**: View currently live and scheduled streams from your saved channels at a glance, with a live count badge on the tab, channel avatars, viewer counts, platform/status pills, direct links, and a **Check now** button.
+- **Optional past video syncing.** Added **API & Sync → Sync past YouTube videos** (on by default). Turning it off stops an in-progress archive sync before its next request and keeps your existing history available.
+- **Improved channel and backup controls.** Added channel search and platform filters, automatic URL extraction for YouTube, Twitch, and X inputs, channel renaming, duplicate ID checks, opt-in API key export, **Copy JSON** and **Paste JSON**, merge and replace import options, and API-key overwrite protection. **Delete synced data** explains what is removed and why rebuilding video history can take time.
+- **Local storage and migration.** Existing `HolodexProxyDetails` data migrates automatically to IndexedDB. If IndexedDB is unavailable, the userscript saves synced data in its own storage. Tabs use Web Locks where available to preserve each other's changes. Without Web Locks, each write saves a complete snapshot, and simultaneous writes use the last saved snapshot.
+- **Immediate live checks after setup.** Saving a new trackable channel or adding or replacing the API key for configured YouTube channels triggers a live check even if one ran recently.
+- **XHR, quota & scraping reliability**: Installed the XHR hook synchronously at `document-start` with pre-init request queuing; added multi-tab update coordination, batched YouTube status checks, 404 negative caching for missing Shorts/Members playlists, per-channel failure backoff, stale-stream expiry and transient-error preservation, stable 11-character MultiView-compatible Twitch stream IDs, improved `/users/videos` pagination, and Vue-safe custom thumbnail replacement.
+- **Single build channel**: Replaced the dev-branch coexistence scaffolding with a simple duplicate-instance guard.
 
 ## v0.7.4 (2026-09-04)
 - Fixed Twitch live stream detection after changes to Twitch's page markup: the JSON-LD parser now handles both the old and new response formats and falls back gracefully for title/start time instead of failing.
